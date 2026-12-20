@@ -48,6 +48,35 @@
   };
   wv.addEventListener("animationend", () => { wv.classList.remove("go"); wb.classList.add("me-on"); });
   setTimeout(wiggle, 900);
+
+  /* ---------------- Manpower tile: a glass lens shows the old site under the new one ---------------- */
+  const ba = $(".ba.lensed");
+  if (ba) {
+    const tile = ba.closest(".tile");
+    const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    let x = 0, y = 0, tx = 0, ty = 0, r = 0, tr = 0, raf = 0, auto = false, t0 = 0;
+    const R = () => Math.max(70, Math.min(130, ba.clientWidth * 0.145));
+    const set = () => { ba.style.setProperty("--x", x.toFixed(1) + "px"); ba.style.setProperty("--y", y.toFixed(1) + "px"); ba.style.setProperty("--r", Math.max(0, r).toFixed(1) + "px"); };
+    const step = now => {
+      if (auto) { const s = (now - t0) / 1000; tx = ba.clientWidth * (0.5 + 0.3 * Math.sin(s * 0.42)); ty = ba.clientHeight * (0.48 + 0.24 * Math.sin(s * 0.67 + 1)); tr = R(); }
+      const k = reduce ? 1 : 0.2;
+      x += (tx - x) * k; y += (ty - y) * k; r += (tr - r) * (reduce ? 1 : 0.16);
+      set();
+      raf = (auto || Math.abs(tr - r) > 0.3 || Math.abs(tx - x) > 0.3 || Math.abs(ty - y) > 0.3) ? requestAnimationFrame(step) : 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
+    const at = e => { const b = ba.getBoundingClientRect(); tx = e.clientX - b.left; ty = e.clientY - b.top; };
+    if (fine) {
+      tile.addEventListener("pointerenter", e => { at(e); x = tx; y = ty; tr = R(); ba.classList.add("peek"); kick(); });
+      tile.addEventListener("pointermove", e => { at(e); kick(); });
+      tile.addEventListener("pointerleave", () => { tr = 0; ba.classList.remove("peek"); kick(); });
+    } else if (!reduce) {
+      new IntersectionObserver(es => es.forEach(en => {
+        if (en.isIntersecting) { auto = true; t0 = performance.now(); x = ba.clientWidth / 2; y = ba.clientHeight / 2; ba.classList.add("peek"); kick(); }
+        else { auto = false; cancelAnimationFrame(raf); raf = 0; }
+      })).observe(ba);
+    } else { x = ba.clientWidth * 0.5; y = ba.clientHeight * 0.5; r = R(); set(); ba.classList.add("peek"); }
+  }
   $(".logo").addEventListener("pointerenter", wiggle);
   $(".logo").addEventListener("focus", wiggle);
 
@@ -70,7 +99,10 @@
   const vidTile = $(".vids");
   const vidNames = ["GEO/AEO Optimisation at Scale", "Webinars Campaign Automation", "Campaign Launch Automation", "Automated Experimentation"];
   let vi = 0, vtimer = 0, gen = 0, still = false;
-  function load(v) { if (v && !v.getAttribute("src")) { v.src = v.dataset.src; v.preload = "auto"; } }
+  /* the two Machine loops also come as AV1, about a third smaller at the same quality; browsers that can't decode AV1 get the H.264 file */
+  const AV1 = (() => { try { return document.createElement("video").canPlayType('video/mp4; codecs="av01.0.05M.08"') === "probably"; } catch (e) { return false; } })();
+  const vsrc = s => AV1 && /(migration|upgrade)-loop\.mp4/.test(s) ? s.replace(/\.mp4(?=#|$)/, ".av1.mp4") : s;
+  function load(v) { if (v && !v.getAttribute("src")) { v.src = vsrc(v.dataset.src); v.preload = "auto"; } }
   function vidStep() {
     if (reduce || still || cur) return;
     const my = ++gen;
@@ -142,18 +174,18 @@
   tiles.forEach(t => io.observe(t));
 
   /* ---------------- reels ---------------- */
-  const OLD = n => `img/before/manpower-old-${n}.jpg`;
+  const OLD = n => `img/before/manpower-old-${n}.webp`;
   const V = { aeo: "media/opal-aeo.mp4", web: "media/opal-web.mp4", launch: "media/opal-launch.mp4", exp: "media/opal-exp.mp4" };
   const MP = { fav: "img/fav/manpower.png", acc: "mp", co: "Manpower Vietnam", end: "Manpower Vietnam" };
   const NT = { fav: "img/fav/niteco.png", acc: "nt", co: "Niteco", end: "Niteco" };
   const CL = { fav: "img/fav/claude.svg", acc: "cl", co: "Personal project · Claude Code", end: "Claude Code" };
-  const GU = { fav: "img/fav/gusta.png", acc: "gu", co: "Personal project · Gusta", end: "Gusta" };
+  const GU = { fav: "img/fav/gusta.webp", acc: "gu", co: "Personal project · Gusta", end: "Gusta" };
 
   const REELS = {
     "mp-sitecore": { ...MP, title: "Manpower Vietnam, site and search", scenes: [
       { type: "title", d: 3800, kick: "Manpower Vietnam · 2024 to 2026", text: "Moving a staffing site to Sitecore." },
       { type: "montage", d: 5200, url: "manpower.com.vn · before", imgs: [OLD(1), OLD(2), OLD(4), OLD(6)], lab: "Before: the Access Volcanic site" },
-      { type: "wipe", d: 6200, url: "manpower.com.vn", before: OLD(1), after: "img/manpower-after.jpg", lab: "After: the same site on Sitecore, a move I coordinated" },
+      { type: "wipe", d: 6200, url: "manpower.com.vn", before: OLD(1), after: "img/manpower-after.webp", lab: "After: the same site on Sitecore, a move I coordinated" },
       { type: "stat", d: 3600, num: "3 months", lab: "From Access Volcanic to Sitecore, with no lasting loss of traffic or rankings" },
       { type: "stat", d: 3600, from: "12", to: "6", lab: "Average ranking, after keyword plans built around foreign-invested companies" },
       { type: "stat", d: 3800, num: "+39%", count: 39, pre: "+", suf: "%", acc: true, lab: "Sales-qualified leads from SEO and SEM, FY2024 to FY2025" },
@@ -161,16 +193,16 @@
     ]},
     "mp-pages": { ...MP, title: "Manpower Vietnam campaign pages", scenes: [
       { type: "title", d: 3600, kick: "Manpower Vietnam · Campaign pages", text: "Campaign pages for reports, hiring and events." },
-      { type: "shot", d: 6400, url: "manpower.com.vn", img: "img/mp-salary-guide-2026.jpg", go: true, lab: "Manpower Vietnam Salary Guide 2026" },
-      { type: "shot", d: 5200, url: "…/special-recruitment-projects/2025/07/global-biotech-company-recruitment", img: "img/mp-biotech-2025.jpg", go: true, lab: "Special recruitment project: a global biotech company" },
-      { type: "shot", d: 5600, url: "…/special-recruitment-projects/2025/08/usa-france-banking-event", img: "img/mp-banking-event-2025.jpg", go: true, lab: "Recruitment page for a USA and France banking event" },
-      { type: "shot", d: 4400, url: "manpower.com.vn/en/insights/global-workforce-trends-report/2026", img: "img/mp-gwt-2026.jpg", cover: true, lab: "Global Workforce Trends 2026" },
-      { type: "trio", d: 4200, imgs: ["img/mp-biotech-2025.jpg", "img/mp-salary-guide-2026.jpg", "img/mp-banking-event-2025.jpg"], lab: "Salary guide, hiring projects, events and reports" },
+      { type: "shot", d: 6400, url: "manpower.com.vn", img: "img/mp-salary-guide-2026.webp", go: true, lab: "Manpower Vietnam Salary Guide 2026" },
+      { type: "shot", d: 5200, url: "…/special-recruitment-projects/2025/07/global-biotech-company-recruitment", img: "img/mp-biotech-2025.webp", go: true, lab: "Special recruitment project: a global biotech company" },
+      { type: "shot", d: 5600, url: "…/special-recruitment-projects/2025/08/usa-france-banking-event", img: "img/mp-banking-event-2025.webp", go: true, lab: "Recruitment page for a USA and France banking event" },
+      { type: "shot", d: 4400, url: "manpower.com.vn/en/insights/global-workforce-trends-report/2026", img: "img/mp-gwt-2026.webp", cover: true, lab: "Global Workforce Trends 2026" },
+      { type: "trio", d: 4200, imgs: ["img/mp-biotech-2025.webp", "img/mp-salary-guide-2026.webp", "img/mp-banking-event-2025.webp"], lab: "Salary guide, hiring projects, events and reports" },
       { type: "outro", d: 3400, line: "Campaign landing pages for Manpower Vietnam" }
     ]},
     "nt-site": { ...NT, title: "niteco.com, website and AI search", scenes: [
       { type: "title", d: 3600, kick: "Niteco · niteco.com", text: "Running niteco.com, and getting it found in AI search." },
-      { type: "shot", d: 9000, url: "niteco.com", img: "img/niteco-home-tall.jpg", go: true, lab: "Website management for niteco.com" },
+      { type: "shot", d: 9000, url: "niteco.com", img: "img/niteco-home-tall.webp", go: true, lab: "Website management for niteco.com" },
       { type: "ticks", d: 4600, items: ["Website management", "An AEO and GEO project for niteco.com"] },
       { type: "outro", d: 3400, line: "Digital Marketing Specialist, Niteco" }
     ]},
@@ -296,7 +328,7 @@
       }
       s.setAttribute("aria-hidden", !on);
       $$("video", s).forEach(v => {
-        if ((on || j === idx + 1) && !v.getAttribute("src")) { v.src = v.dataset.src; v.preload = "auto"; }
+        if ((on || j === idx + 1) && !v.getAttribute("src")) { v.src = vsrc(v.dataset.src); v.preload = "auto"; }
         if (on) { v.currentTime = parseFloat(v.dataset.src.split("#t=")[1] || 0); if (!paused && !reduce) v.play().catch(() => {}); }
         else if (v.getAttribute("src")) v.pause();
       });
