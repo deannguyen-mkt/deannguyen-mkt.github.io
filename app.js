@@ -66,8 +66,11 @@
   /* ---------------- keep the bio's sticky offset equal to its resting spot under the header ---------------- */
   {
     const head = $(".top"), lay = $(".layout");
-    const fit = () => document.documentElement.style.setProperty("--bio-top",
-      Math.round(head.offsetHeight + parseFloat(getComputedStyle(lay).paddingTop)) + "px");
+    const fit = () => {
+      const s = document.documentElement.style;
+      s.setProperty("--head-h", head.offsetHeight + "px");  // phones: the fixed header's height, so the page starts below it
+      s.setProperty("--bio-top", Math.round(head.offsetHeight + parseFloat(getComputedStyle(lay).paddingTop)) + "px");
+    };
     fit();
     if (window.ResizeObserver) new ResizeObserver(fit).observe(head); else addEventListener("resize", fit);
     document.fonts && document.fonts.ready.then(fit);
