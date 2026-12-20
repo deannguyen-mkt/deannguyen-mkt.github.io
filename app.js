@@ -49,6 +49,37 @@
   wv.addEventListener("animationend", () => { wv.classList.remove("go"); wb.classList.add("me-on"); });
   setTimeout(wiggle, 900);
 
+  /* ---------------- eased wheel scrolling (desktop mouse and trackpad only) ----------------
+     The wheel sets a target; each frame the page eases a share of the way there, so it glides to a stop.
+     Touch, keyboard, scrollbar and in-page jumps keep the browser's own scrolling. */
+  if (!reduce && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const root = document.documentElement;
+    let target = scrollY, cur = scrollY, set = scrollY, raf = 0, last = 0;
+    const max = () => root.scrollHeight - innerHeight;
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; target = cur = set = scrollY; };
+    const tick = now => {
+      const dt = Math.min(0.05, (now - (last || now)) / 1000 || 1 / 60); last = now;
+      cur += (target - cur) * (1 - Math.exp(-dt * 10));          // same feel at 60 Hz and 120 Hz
+      if (Math.abs(target - cur) < 0.4) cur = target;
+      set = Math.round(cur * 2) / 2;
+      scrollTo({ top: set, behavior: "instant" });
+      raf = cur !== target ? requestAnimationFrame(tick) : 0;
+      if (!raf) last = 0;
+    };
+    addEventListener("wheel", e => {
+      if (e.ctrlKey || e.defaultPrevented || document.body.style.overflow === "hidden") return;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;          // sideways swipes stay native
+      e.preventDefault();
+      if (!raf) target = cur = set = scrollY;
+      const d = e.deltaY * (e.deltaMode === 1 ? 36 : e.deltaMode === 2 ? innerHeight * 0.9 : 1);
+      target = Math.max(0, Math.min(max(), target + d));
+      if (!raf) raf = requestAnimationFrame(tick);
+    }, { passive: false });
+    // anything else moved the page (keys, scrollbar, a filter jump): hand control back
+    addEventListener("scroll", () => { if (raf && Math.abs(scrollY - set) > 2) stop(); }, { passive: true });
+    addEventListener("resize", () => { target = Math.min(target, max()); }, { passive: true });
+  }
+
   /* ---------------- Manpower tile: a glass lens shows the old site under the new one ---------------- */
   const ba = $(".ba.lensed");
   if (ba) {
@@ -280,6 +311,7 @@
 
   const reel = $("#reel"), stage = $(".stage", reel), segs = $(".segs", reel);
   const playBtn = $(".play", reel), live = $("[aria-live]", reel);
+  let keepY = null;
   let ended = false, cur = null, idx = 0, timer = 0, startedAt = 0, left = 0, paused = false, opener = null;
 
   function open(id, from) {
@@ -289,6 +321,7 @@
     segs.innerHTML = r.scenes.map(s => `<li style="--d:${s.d}ms"><i></i></li>`).join("");
     reel.classList.remove("closing", "ended"); ended = false;
     reel.hidden = false;
+    if (keepY == null) keepY = scrollY;
     document.body.style.overflow = "hidden";
     vidStop();
     paused = false; reel.classList.remove("paused"); setPlayLabel();
@@ -307,9 +340,10 @@
     setTimeout(() => { reel.classList.remove("closing"); if (!cur) { stage.innerHTML = ""; reel.hidden = true; } }, reduce ? 0 : 280);
     $$("body > :not(#reel)").forEach(el => el.inert = false);
     document.body.style.overflow = "";
+    if (keepY != null) { scrollTo({ top: keepY, behavior: "instant" }); keepY = null; }
     const f = btns.find(b => b.getAttribute("aria-pressed") === "true").dataset.f;
     history.replaceState(null, "", location.pathname + location.search + (f === "all" ? "" : "#" + f));
-    if (opener && opener.focus) opener.focus();
+    if (opener && opener.focus) opener.focus({ preventScroll: true });
     aboutVideo();
     if (vidTile.closest(".tile").classList.contains("live") && !vtimer) vidStep();
     playStudio();

@@ -703,3 +703,15 @@ html{scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(42,30,23,
 .card .frame video{position:absolute;left:-7.873%;top:-4.387%;width:115.84%;height:auto;aspect-ratio:16/9;max-width:none;object-fit:fill}
 .tile:hover .card .frame{transform:translateY(-3px) scale(1.01)}
 @media (max-width:820px){.card .frame{height:84%}}
+
+/* Mac-size Retina windows (2x, under 1600px wide): CSS px render physically smaller there,
+   so the left column gets the large-screen proportions. Windows at 100-150% scaling is unaffected. */
+@media (min-width:1100px) and (max-width:1599px) and (min-resolution:2dppx){
+  .bio{max-width:min(320px,calc(var(--side) - 40px));gap:18px}
+  .bio p{font-size:16.5px;line-height:1.45}
+  .logo{font-size:21px}
+  .wave{width:32px;height:32px}
+  .social a{width:32px;height:32px}
+  .social svg{width:13px;height:13px}
+  .filters button{font-size:13px}
+}
