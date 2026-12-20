@@ -49,6 +49,16 @@
   wv.addEventListener("animationend", () => { wv.classList.remove("go"); wb.classList.add("me-on"); });
   setTimeout(wiggle, 900);
 
+  /* ---------------- keep the bio's sticky offset equal to its resting spot under the header ---------------- */
+  {
+    const head = $(".top"), lay = $(".layout");
+    const fit = () => document.documentElement.style.setProperty("--bio-top",
+      Math.round(head.offsetHeight + parseFloat(getComputedStyle(lay).paddingTop)) + "px");
+    fit();
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(head); else addEventListener("resize", fit);
+    document.fonts && document.fonts.ready.then(fit);
+  }
+
   /* ---------------- eased wheel scrolling (desktop mouse and trackpad only) ----------------
      The wheel sets a target; each frame the page eases a share of the way there, so it glides to a stop.
      Touch, keyboard, scrollbar and in-page jumps keep the browser's own scrolling. */
