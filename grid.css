@@ -694,3 +694,4 @@ html{scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(42,30,23,
 .filters button{color:var(--mute);background:transparent;transition:background .22s var(--out),color .22s var(--out)}
 .filters button:hover{background:var(--tile);color:var(--ink)}
 .filters button[aria-pressed="true"],.filters button[aria-pressed="true"]:hover{background:var(--sky);color:var(--ink)}
+@media (max-width:820px){.tile[data-reel="nt-upgrade"]{grid-column:span 2}}
