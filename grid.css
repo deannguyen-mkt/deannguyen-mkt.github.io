@@ -730,10 +730,16 @@ html{scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(42,30,23,
 /* phones: a truly fixed, solid header. iPhone Safari 26 tints the status-bar area from a fixed element's
    background (sticky isn't used), so the page can't show through above it or slide over it. */
 @media (max-width:820px){
-  .top{position:fixed;top:0;left:0;right:0;z-index:30;background:var(--bg);padding-top:calc(14px + env(safe-area-inset-top,0px))}
+  .top{position:fixed;top:0;left:0;right:0;z-index:30;background:var(--bg);padding-top:calc(14px + env(safe-area-inset-top,0px));
+    -webkit-backdrop-filter:none;backdrop-filter:none;opacity:1!important;transition:none}  /* Safari won't sample a blurred bar, and samples once at load */
   .top::before{content:none}
   .top::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:linear-gradient(var(--bg),rgba(241,238,231,0));pointer-events:none}
   .layout{padding-top:calc(var(--head-h,93px) + 8px)}
   .top-fade{display:none}
   .bio{z-index:auto}
 }
+
+/* page root is paper too: Safari's fallback colour for the top and bottom bars */
+html{background:var(--bg)}
+/* phones: more air between blocks */
+@media (max-width:820px){:root{--gap:16px}}
