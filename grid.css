@@ -718,3 +718,20 @@ html{scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(42,30,23,
 
 /* bio sticks exactly where it already sits under the header (JS measures --bio-top), so the gap never jumps */
 @media (min-width:821px){.bio{top:var(--bio-top,92px)}}
+
+/* emoji in the logo block: Apple's set on Mac/iOS, a 15 KB Noto subset elsewhere (Windows can't draw the VN flag or newer emoji) */
+.wave i{font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;font-variant-emoji:emoji}
+.wave i.go.egg{animation:pop 1.5s var(--out);transform-origin:50% 55%}
+@keyframes pop{0%{transform:scale(.3) rotate(-25deg)}30%{transform:scale(1.18) rotate(8deg)}48%{transform:scale(.94) rotate(-4deg)}62%,100%{transform:none}}
+
+/* iPhone Safari moves fixed bottom bars with its floating toolbar, so the bottom fade lands mid-screen: drop it on touch screens */
+@media (max-width:820px),(hover:none) and (pointer:coarse){.bottom-fade{display:none}}
+
+/* phones: a solid header Safari can tint the status bar from, always above the page */
+@media (max-width:820px){
+  .top{z-index:30;background:var(--bg);padding-top:calc(14px + env(safe-area-inset-top,0px))}
+  .top::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:240px;background:var(--bg);pointer-events:none}
+  .top::after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;background:linear-gradient(var(--bg),rgba(241,238,231,0));pointer-events:none}
+  .top-fade{display:none}
+  .bio{z-index:auto}
+}

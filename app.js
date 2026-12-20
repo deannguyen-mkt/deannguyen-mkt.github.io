@@ -48,6 +48,20 @@
   };
   wv.addEventListener("animationend", () => { wv.classList.remove("go"); wb.classList.add("me-on"); });
   setTimeout(wiggle, 900);
+  // easter egg: the first two hovers wave again, then each hover shows the next emoji
+  const EGG = ["🙂", "😵‍💫", "🧑‍💻", "🦉", "🧀", "🚀", "🆒", "🇻🇳"];
+  let seen = 0, held = 0;
+  const greet = () => {
+    if (wv.classList.contains("go") || held) return;
+    if (!seen) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&text=%F0%9F%91%8B%F0%9F%99%82%F0%9F%98%B5%E2%80%8D%F0%9F%92%AB%F0%9F%A7%91%E2%80%8D%F0%9F%92%BB%F0%9F%A6%89%F0%9F%A7%80%F0%9F%9A%80%F0%9F%86%92%F0%9F%87%BB%F0%9F%87%B3&display=swap"; document.head.append(l); }
+    seen++;
+    const ch = seen <= 2 ? "👋" : EGG[(seen - 3) % EGG.length];
+    wv.textContent = ch;
+    wv.classList.toggle("egg", ch !== "👋");
+    wb.classList.remove("me-on");
+    if (reduce) { held = setTimeout(() => { held = 0; wb.classList.add("me-on"); }, 1400); return; }
+    wv.classList.add("go");
+  };
 
   /* ---------------- keep the bio's sticky offset equal to its resting spot under the header ---------------- */
   {
@@ -118,8 +132,8 @@
       })).observe(ba);
     } else { x = ba.clientWidth * 0.5; y = ba.clientHeight * 0.5; r = R(); set(); ba.classList.add("peek"); }
   }
-  $(".logo").addEventListener("pointerenter", wiggle);
-  $(".logo").addEventListener("focus", wiggle);
+  $(".logo").addEventListener("pointerenter", greet);
+  $(".logo").addEventListener("focus", greet);
 
   /* ---------------- thumbnails: run only on screen ---------------- */
   const counted = new WeakSet();
@@ -219,13 +233,13 @@
   const V = { aeo: "media/opal-aeo.mp4", web: "media/opal-web.mp4", launch: "media/opal-launch.mp4", exp: "media/opal-exp.mp4" };
   const MP = { fav: "img/fav/manpower.png", acc: "mp", co: "Manpower Vietnam", end: "Manpower Vietnam" };
   const NT = { fav: "img/fav/niteco.png", acc: "nt", co: "Niteco", end: "Niteco" };
-  const CL = { fav: "img/fav/claude.svg", acc: "cl", co: "Personal project · Claude Code", end: "Claude Code" };
-  const GU = { fav: "img/fav/gusta.webp", acc: "gu", co: "Personal project · Gusta", end: "Gusta" };
+  const CL = { fav: "img/fav/claude.svg", acc: "cl", co: "Personal project with Claude Code", end: "Claude Code" };
+  const GU = { fav: "img/fav/gusta.webp", acc: "gu", co: "Gusta, a personal project", end: "Gusta" };
 
   const REELS = {
     "mp-sitecore": { ...MP, title: "Manpower Vietnam, site and search", scenes: [
-      { type: "title", d: 3800, kick: "Manpower Vietnam · 2024 to 2026", text: "Moving a staffing site to Sitecore." },
-      { type: "montage", d: 5200, url: "manpower.com.vn · before", imgs: [OLD(1), OLD(2), OLD(4), OLD(6)], lab: "Before: the Access Volcanic site" },
+      { type: "title", d: 3800, kick: "Manpower Vietnam, 2024 to 2026", text: "Moving a staffing site to Sitecore." },
+      { type: "montage", d: 5200, url: "manpower.com.vn", imgs: [OLD(1), OLD(2), OLD(4), OLD(6)], lab: "Before: the Access Volcanic site" },
       { type: "wipe", d: 6200, url: "manpower.com.vn", before: OLD(1), after: "img/manpower-after.webp", lab: "After: the same site on Sitecore, a move I coordinated" },
       { type: "stat", d: 3600, num: "3 months", lab: "From Access Volcanic to Sitecore, with no lasting loss of traffic or rankings" },
       { type: "stat", d: 3600, from: "12", to: "6", lab: "Average ranking, after keyword plans built around foreign-invested companies" },
@@ -233,7 +247,7 @@
       { type: "outro", d: 3400, line: "Senior Digital Marketing Executive, Manpower Vietnam" }
     ]},
     "mp-pages": { ...MP, title: "Manpower Vietnam campaign pages", scenes: [
-      { type: "title", d: 3600, kick: "Manpower Vietnam · Campaign pages", text: "Campaign pages for reports, hiring and events." },
+      { type: "title", d: 3600, kick: "Campaign pages for Manpower Vietnam", text: "Campaign pages for reports, hiring and events." },
       { type: "shot", d: 6400, url: "manpower.com.vn", img: "img/mp-salary-guide-2026.webp", go: true, lab: "Manpower Vietnam Salary Guide 2026" },
       { type: "shot", d: 5200, url: "…/special-recruitment-projects/2025/07/global-biotech-company-recruitment", img: "img/mp-biotech-2025.webp", go: true, lab: "Special recruitment project: a global biotech company" },
       { type: "shot", d: 5600, url: "…/special-recruitment-projects/2025/08/usa-france-banking-event", img: "img/mp-banking-event-2025.webp", go: true, lab: "Recruitment page for a USA and France banking event" },
@@ -242,13 +256,13 @@
       { type: "outro", d: 3400, line: "Campaign landing pages for Manpower Vietnam" }
     ]},
     "nt-site": { ...NT, title: "niteco.com, website and AI search", scenes: [
-      { type: "title", d: 3600, kick: "Niteco · niteco.com", text: "Running niteco.com, and getting it found in AI search." },
+      { type: "title", d: 3600, kick: "niteco.com", text: "Running niteco.com, and getting it found in AI search." },
       { type: "shot", d: 9000, url: "niteco.com", img: "img/niteco-home-tall.webp", go: true, lab: "Website management for niteco.com" },
       { type: "ticks", d: 4600, items: ["Website management", "An AEO and GEO project for niteco.com"] },
       { type: "outro", d: 3400, line: "Digital Marketing Specialist, Niteco" }
     ]},
     "nt-videos": { ...NT, title: "Opal agent videos", scenes: [
-      { type: "title", d: 3600, kick: "Niteco · Optimizely Opal", text: "AI agents, from the build to the final cut." },
+      { type: "title", d: 3600, kick: "Optimizely Opal at Niteco", text: "AI agents, from the build to the final cut." },
       { type: "ticks", d: 5200, items: ["Helped build the agent", "Wrote the script", "Filmed it", "Edited the cut"] },
       { type: "video", d: 9000, src: V.aeo, t: 2.2, lab: "GEO/AEO Optimisation at Scale" },
       { type: "video", d: 9000, src: V.web, t: 2.2, lab: "Webinars Campaign Automation" },
@@ -257,35 +271,35 @@
       { type: "outro", d: 3400, line: "Agent build, script, filming and edit for Niteco" }
     ]},
     "nt-migration": { ...NT, title: "Migration Machine launch campaign", scenes: [
-      { type: "title", d: 3600, kick: "Niteco · Campaign · 2026", text: "Migration Machine: moving whole sites to Optimizely." },
+      { type: "title", d: 3600, kick: "Niteco campaign, 2026", text: "Migration Machine: moving whole sites to Optimizely." },
       { type: "ticks", d: 5200, items: ["Directed the video", "Produced it", "Built the landing page", "Coordinated the campaign"] },
       { type: "video", d: 19400, src: "media/migration-loop.mp4", t: 0, lab: "Launch video for Niteco's Migration Machine" },
       { type: "outro", d: 3400, line: "Campaign for Niteco's CMS migration service" }
     ] },
     "nt-upgrade": { ...NT, title: "Upgrade Machine campaign", scenes: [
-      { type: "title", d: 3600, kick: "Niteco · Campaign · 2026", text: "Upgrade Machine: Optimizely upgrades, run by AI agents." },
+      { type: "title", d: 3600, kick: "Niteco campaign, 2026", text: "Upgrade Machine: Optimizely upgrades, run by AI agents." },
       { type: "video", d: 19700, src: "media/upgrade-loop.mp4", t: 0, lab: "Launch video for Niteco's Upgrade Machine" },
       { type: "outro", d: 3400, line: "A campaign I managed for Niteco's Optimizely upgrades" }
     ] },
     "nt-recap": { ...NT, title: "Niteco Marketing 2026, a year in review", scenes: [
-      { type: "title", d: 3600, kick: "Niteco · Marketing 2026", text: "A year in review for my marketing team." },
+      { type: "title", d: 3600, kick: "Niteco Marketing 2026", text: "A year in review for my marketing team." },
       { type: "video", d: 12000, src: "media/recap-loop.mp4", t: 0, lab: "Posts, articles, events, awards and tasks in one index" },
       { type: "ticks", d: 5200, items: ["One index for the whole year", "Every teammate's work, credited", "Designed and built by me"] },
       { type: "outro", d: 3400, line: "deannguyen-mkt.github.io/digital/niteco-2026" }
     ]},
     "nt-agents": { ...NT, title: "AI agents at Niteco", scenes: [
-      { type: "title", d: 3600, kick: "Niteco · Optimizely Agent Platform", text: "AI agents that do the team's busywork." },
+      { type: "title", d: 3600, kick: "Optimizely Agent Platform at Niteco", text: "AI agents that do the team's busywork." },
       { type: "ticks", d: 5600, items: ["Competitor benchmarking", "Video storyboarding", "Blog production", "New-hire onboarding"] },
       { type: "outro", d: 3400, line: "Certified Opal Administrator" }
     ]},
     "cl-studio": { ...CL, title: "Eight-agent video studio", scenes: [
-      { type: "title", d: 3600, kick: "Personal project · Claude Code", text: "Eight agents. One short video." },
+      { type: "title", d: 3600, kick: "Personal project with Claude Code", text: "Eight agents. One short video." },
       { type: "pipe", d: 6200, items: [["Trend researcher", "01"], ["Scriptwriter", "02"], ["Storyboard director", "03"], ["Asset producer", "04"], ["Motion editor", "05"], ["QA reviewer", "06"], ["Publishing strategist", "07"], ["Performance analyst", "08"]], lab: "From idea to a finished cut, then notes for the next one" },
       { type: "phone", d: 8000, src: "media/studio-hot-take-loop.mp4", lab: "First cut from the pipeline: “Everyone will build their own apps in 2027”" },
       { type: "outro", d: 3400, line: "Built with Claude Code" }
     ]},
     "gusta": { ...GU, title: "Gusta, a moodboard app", scenes: [
-      { type: "title", d: 3600, kick: "Personal project · iPhone app, in progress", text: "Gusta: a moodboard app for creators." },
+      { type: "title", d: 3600, kick: "Personal project: an iPhone app in progress", text: "Gusta: a moodboard app for creators." },
       { type: "phone", d: 9500, src: "media/gusta-loop.mp4", lab: "Boards of saved finds, then one tap to send a project to AI" },
       { type: "ticks", d: 5200, items: ["Save from any app", "Tag what you liked", "Plan it on a board", "Send it to AI"] },
       { type: "outro", d: 3400, line: "My product calls, built with Claude Code" }
