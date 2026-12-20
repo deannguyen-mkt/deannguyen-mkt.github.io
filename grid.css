@@ -743,3 +743,10 @@ html{scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(42,30,23,
 html{background:var(--bg)}
 /* phones: more air between blocks */
 @media (max-width:820px){:root{--gap:16px}}
+
+/* Touch screens: no full-screen grain layer. It covered the top and bottom edges above everything,
+   so iPhone Safari sampled it (nearly transparent) for the status bar and toolbar and showed the page through.
+   Without it Safari takes the paper header's colour, or the reel's dark background when a reel is open. */
+@media (max-width:820px),(hover:none) and (pointer:coarse){body::after{content:none;display:none}}
+/* phones: while a reel is open, the header leaves the edge so Safari colours the bars from the dark reel */
+@media (max-width:820px){body:has(#reel:not([hidden])) .top{display:none}}
