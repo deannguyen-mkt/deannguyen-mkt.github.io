@@ -629,3 +629,6 @@ html{scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(42,30,23,
 .tile::before{height:26.4%}
 .tile.s::before{height:24%}
 @media (max-width:820px){.tile::before,.tile.s::before{height:26.4%}}
+/* square tile showing a whole 16:9 video on its own background colour */
+.media.film.whole{background:#F4F5EA}
+.media.film.whole video{object-fit:contain;object-position:50% 42%}

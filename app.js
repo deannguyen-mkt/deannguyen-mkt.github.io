@@ -178,6 +178,17 @@
       { type: "video", d: 9000, src: V.exp, t: 2.2, lab: "Automated Experimentation" },
       { type: "outro", d: 3400, line: "Agent build, script, filming and edit for Niteco" }
     ]},
+    "nt-migration": { ...NT, title: "Migration Machine launch campaign", scenes: [
+      { type: "title", d: 3600, kick: "Niteco · Campaign · 2026", text: "Migration Machine: moving whole sites to Optimizely." },
+      { type: "ticks", d: 5200, items: ["Directed the video", "Produced it", "Built the landing page", "Coordinated the campaign"] },
+      { type: "video", d: 19400, src: "media/migration-loop.mp4", t: 0, lab: "Launch video for Niteco's Migration Machine" },
+      { type: "outro", d: 3400, line: "Campaign for Niteco's CMS migration service" }
+    ] },
+    "nt-upgrade": { ...NT, title: "Upgrade Machine campaign", scenes: [
+      { type: "title", d: 3600, kick: "Niteco · Campaign · 2026", text: "Upgrade Machine: Optimizely upgrades, run by AI agents." },
+      { type: "video", d: 19700, src: "media/upgrade-loop.mp4", t: 0, lab: "Launch video for Niteco's Upgrade Machine" },
+      { type: "outro", d: 3400, line: "A campaign I managed for Niteco's Optimizely upgrades" }
+    ] },
     "nt-recap": { ...NT, title: "Niteco Marketing 2026, a year in review", scenes: [
       { type: "title", d: 3600, kick: "Niteco · Marketing 2026", text: "A year in review for my marketing team." },
       { type: "video", d: 12000, src: "media/recap-loop.mp4", t: 0, lab: "Posts, articles, events, awards and tasks in one index" },
