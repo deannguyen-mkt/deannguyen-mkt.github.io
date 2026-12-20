@@ -625,3 +625,7 @@ html{scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(42,30,23,
   .bd b{font-size:25px}
   .lab{font-size:18px}
 }
+/* hover gradient 40% shorter */
+.tile::before{height:26.4%}
+.tile.s::before{height:24%}
+@media (max-width:820px){.tile::before,.tile.s::before{height:26.4%}}
