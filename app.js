@@ -67,6 +67,7 @@
   {
     const head = $(".top"), lay = $(".layout");
     const fit = () => {
+      if (!head.offsetHeight) return;  // header hidden behind an open reel: keep the last measurement
       const s = document.documentElement.style;
       s.setProperty("--head-h", head.offsetHeight + "px");  // phones: the fixed header's height, so the page starts below it
       s.setProperty("--bio-top", Math.round(head.offsetHeight + parseFloat(getComputedStyle(lay).paddingTop)) + "px");
@@ -339,6 +340,7 @@
   const reel = $("#reel"), stage = $(".stage", reel), segs = $(".segs", reel);
   const playBtn = $(".play", reel), live = $("[aria-live]", reel);
   let keepY = null;
+  const PHONE = matchMedia("(max-width:820px)");
   let ended = false, cur = null, idx = 0, timer = 0, startedAt = 0, left = 0, paused = false, opener = null;
 
   function open(id, from) {
@@ -349,6 +351,7 @@
     reel.classList.remove("closing", "ended"); ended = false;
     reel.hidden = false;
     if (keepY == null) keepY = scrollY;
+    document.body.classList.add("reel-open");
     document.body.style.overflow = "hidden";
     vidStop();
     paused = false; reel.classList.remove("paused"); setPlayLabel();
@@ -363,8 +366,9 @@
     clearTimeout(timer);
     $$("video", stage).forEach(v => { v.pause(); v.removeAttribute("src"); v.load(); });
     cur = null;
+    document.body.classList.remove("reel-open");  // phones: header returns right away, not after the fade
     reel.classList.add("closing");
-    setTimeout(() => { reel.classList.remove("closing"); if (!cur) { stage.innerHTML = ""; reel.hidden = true; } }, reduce ? 0 : 280);
+    setTimeout(() => { reel.classList.remove("closing"); if (!cur) { stage.innerHTML = ""; reel.hidden = true; } }, reduce ? 0 : PHONE.matches ? 160 : 280);
     $$("body > :not(#reel)").forEach(el => el.inert = false);
     document.body.style.overflow = "";
     if (keepY != null) { scrollTo({ top: keepY, behavior: "instant" }); keepY = null; }

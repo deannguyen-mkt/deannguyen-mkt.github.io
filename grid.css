@@ -749,4 +749,4 @@ html{background:var(--bg)}
    Without it Safari takes the paper header's colour, or the reel's dark background when a reel is open. */
 @media (max-width:820px),(hover:none) and (pointer:coarse){body::after{content:none;display:none}}
 /* phones: while a reel is open, the header leaves the edge so Safari colours the bars from the dark reel */
-@media (max-width:820px){body:has(#reel:not([hidden])) .top{display:none}}
+@media (max-width:820px){body.reel-open .top{display:none}.reel.closing{animation-duration:.16s}}
