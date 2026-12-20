@@ -40,9 +40,14 @@
   }
   btns.forEach(b => b.addEventListener("click", () => filter(b.dataset.f)));
   $(".logo").addEventListener("click", e => { e.preventDefault(); filter("all"); scrollTo({ top: 0 }); });
-  const wv = $(".wave i");
-  const wiggle = () => { if (!reduce && !wv.classList.contains("go")) wv.classList.add("go"); };
-  wv.addEventListener("animationend", () => wv.classList.remove("go"));
+  const wb = $(".wave"), wv = $(".wave i");
+  const wiggle = () => {
+    if (reduce) { wb.classList.add("me-on"); return; }
+    if (wv.classList.contains("go")) return;
+    wb.classList.remove("me-on"); wv.classList.add("go");
+  };
+  wv.addEventListener("animationend", () => { wv.classList.remove("go"); wb.classList.add("me-on"); });
+  setTimeout(wiggle, 900);
   $(".logo").addEventListener("pointerenter", wiggle);
   $(".logo").addEventListener("focus", wiggle);
 

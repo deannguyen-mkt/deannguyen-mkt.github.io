@@ -632,3 +632,35 @@ html{scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(42,30,23,
 /* square tile showing a whole 16:9 video on its own background colour */
 .media.film.whole{background:#F4F5EA}
 .media.film.whole video{object-fit:contain;object-position:50% 42%}
+
+/* ---- round 6: wordmark, face logo, colour blocks, quieter hover ---- */
+/* wordmark: bold, tight Inter Tight caps instead of thin mono */
+.logo,.logo:hover{font-family:var(--sans);font-weight:700;font-size:19px;letter-spacing:-.005em;line-height:1;gap:10px;color:var(--ink)}
+/* the block: a square of sky blue; the face peeks out over its top edge */
+.wave{position:relative;width:30px;height:30px;border-radius:4px;background:var(--sky);font-size:17px;
+  clip-path:inset(-60% 0 0 0 round 0 0 4px 4px)}
+.wave i{transition:opacity .25s var(--out),transform .35s var(--out)}
+.wave .me{position:absolute;left:-12%;bottom:0;width:124%;height:auto;max-width:none;pointer-events:none;
+  transform:translateY(105%);transition:transform .55s cubic-bezier(.34,1.45,.55,1)}
+.wave.me-on i{opacity:0;transform:scale(.6) rotate(-12deg)}
+.wave.me-on .me{transform:translateY(0)}
+.logo:hover .wave.me-on .me{transform:translateY(-2px) rotate(-3deg)}
+@media (prefers-reduced-motion:reduce){.wave i,.wave .me{transition:none}}
+@media (min-width:1600px){.logo{font-size:21px}.wave{width:32px;height:32px}}
+@media (min-width:2000px){.logo{font-size:23px}.wave{width:35px;height:35px;font-size:19px}}
+
+/* colour blocks behind icons */
+.fav{box-sizing:border-box;width:16px;height:16px;border-radius:3px;padding:2px;object-fit:contain;background:var(--tile)}
+.fav[src*="niteco-block"],.fav[src*="gusta"]{padding:0;background:none}
+.fav[src*="manpower"]{background:#DCE8F6}
+.fav[src*="claude"]{background:#F6DCCF;padding:2.5px}
+.bio .fav{vertical-align:-3px;margin-right:5px}
+.cap .fav{width:17px;height:17px}
+@media (max-width:820px){.cap .fav{width:14px;height:14px;padding:1.5px}}
+.social a{width:28px;height:28px;border-radius:4px;border:0;background:var(--tile);color:var(--ink)}
+.social a:hover{background:var(--sky);color:var(--ink);border:0}
+
+/* tiles: no outline ring on hover, the caption band and image motion carry it */
+.tile:hover::after{box-shadow:none}
+.logo,.logo:hover{letter-spacing:.005em;word-spacing:.14em}
+@media (max-width:820px){.agents ul li:nth-child(n+3){display:none}}
